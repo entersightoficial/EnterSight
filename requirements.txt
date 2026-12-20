@@ -21,4 +21,3 @@ reportlab
 python-docx
 beautifulsoup4
 stripe
-wkhtmltopdf
