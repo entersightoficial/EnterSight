@@ -382,6 +382,7 @@ def _chunk_feature_engineering(
     Essencial para responder perguntas como "qual o produto mais vendido?"
     sem precisar de uma coluna chamada 'mais_vendido'.
     """
+    df = df.loc[:, ~df.columns.duplicated()].copy()
     if df is None or df.empty:
         return None
 
@@ -508,6 +509,7 @@ def _chunk_feature_engineering(
         and col_luc in df.columns
         and col_fat
         and col_fat in df.columns
+        and len({produto_col, col_fat, col_luc}) == 3
     ):
         tmp = df[[produto_col, col_fat, col_luc]].copy()
         tmp[col_fat] = pd.to_numeric(tmp[col_fat], errors="coerce").fillna(0)
