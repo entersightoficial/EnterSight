@@ -412,7 +412,11 @@ def _chunk_feature_engineering(
             )
         if col_fat and col_fat in df.columns:
             tmp = df[[produto_col, col_fat]].copy()
-            tmp[col_fat] = pd.to_numeric(tmp[col_fat], errors="coerce").fillna(0)
+            serie_fat = tmp[col_fat]
+            if isinstance(serie_fat, pd.DataFrame):
+                serie_fat = serie_fat.iloc[:, 0]
+                
+            tmp[col_fat] = pd.to_numeric(serie_fat, errors="coerce").fillna(0)
             tmp_produto = tmp[
                 tmp[produto_col].notna()
                 & (tmp[produto_col].astype(str).str.strip() != "")
