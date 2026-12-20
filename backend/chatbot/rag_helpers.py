@@ -403,20 +403,16 @@ def _chunk_feature_engineering(
             for nome, qtd in ranking_freq.items():
                 linhas.append(f"  - {nome}: {qtd} transações")
 
-        # Por receita (faturamento por produto)
+# Por receita (faturamento por produto)
         col_fat = mapeamento.get("faturamento")
         if not col_fat or col_fat not in df.columns:
             col_fat = next(
                 (c for c in df.columns if any(a.lower() == c.lower() for a in COL_FATURAMENTO)),
                 None,
             )
-        if col_fat and col_fat in df.columns:
+        if col_fat and col_fat in df.columns and produto_col != col_fat:
             tmp = df[[produto_col, col_fat]].copy()
-            serie_fat = tmp[col_fat]
-            if isinstance(serie_fat, pd.DataFrame):
-                serie_fat = serie_fat.iloc[:, 0]
-                
-            tmp[col_fat] = pd.to_numeric(serie_fat, errors="coerce").fillna(0)
+            tmp[col_fat] = pd.to_numeric(tmp[col_fat], errors="coerce").fillna(0)
             tmp_produto = tmp[
                 tmp[produto_col].notna()
                 & (tmp[produto_col].astype(str).str.strip() != "")
@@ -437,7 +433,7 @@ def _chunk_feature_engineering(
 
         # Por quantidade (se houver coluna de quantidade)
         col_qtd = _detectar_coluna_quantidade(df, mapeamento)
-        if col_qtd and col_qtd in df.columns:
+        if col_qtd and col_qtd in df.columns and produto_col != col_qtd:
             tmp = df[[produto_col, col_qtd]].copy()
             tmp[col_qtd] = pd.to_numeric(tmp[col_qtd], errors="coerce").fillna(0)
             tmp_produto = tmp[
